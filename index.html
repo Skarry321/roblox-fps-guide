@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как повысить FPS в Roblox — Полный гайд</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0d12;
+    --surface: #16161f;
+    --surface2: #1e1e2a;
+    --border: #2a2a3a;
+    --text: #e4e4ec;
+    --text-dim: #8888a0;
+    --accent: #00b4d8;
+    --accent2: #ff6b35;
+    --roblox: #00b4d8;
+    --roblox-green: #00ff88;
+    --card-shadow: 0 4px 24px rgba(0,0,0,.4);
+    --radius: 12px;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  .bg-pattern {
+    position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(0,180,216,.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,107,53,.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(0,255,136,.04) 0%, transparent 50%);
+  }
+
+  /* header */
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute; bottom: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .logo {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-bottom: 20px;
+    font-size: 14px; font-weight: 600; letter-spacing: 1px;
+    color: var(--text-dim); text-transform: uppercase;
+  }
+  .logo svg { width: 28px; height: 28px; }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #00b4d8, #00ff88);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    max-width: 700px;
+    margin: 0 auto 16px;
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .meta {
+    margin-top: 20px;
+    display: flex; justify-content: center; gap: 24px;
+    font-size: .85rem; color: var(--text-dim);
+    flex-wrap: wrap;
+  }
+  .meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* container */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* intro */
+  .intro {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* section */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: var(--card-shadow);
+    transition: border-color .3s;
+  }
+  .section:hover { border-color: var(--accent); }
+
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 18px;
+  }
+  .section-number {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #0077a0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700; flex-shrink: 0;
+  }
+  .section h2 {
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--text);
+  }
+  .section p {
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    font-size: .95rem;
+  }
+  .section p:last-child { margin-bottom: 0; }
+  .section ul, .section ol {
+    margin: 10px 0 14px 24px;
+    color: var(--text-dim);
+    font-size: .95rem;
+  }
+  .section li {
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+  .section li::marker { color: var(--accent); }
+  .section strong { color: var(--text); font-weight: 600; }
+  .section .tip {
+    background: rgba(0,180,216,.08);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: .9rem;
+    color: var(--text);
+  }
+
+  /* PC tiers */
+  .tiers { display: grid; gap: 16px; margin-top: 14px; }
+  .tier {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+  .tier h3 {
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tier h3 .badge {
+    font-size: .7rem;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .tier-low .badge { background: rgba(255,107,53,.2); color: var(--accent2); }
+  .tier-mid .badge { background: rgba(0,180,216,.2); color: var(--accent); }
+  .tier-high .badge { background: rgba(0,255,136,.2); color: var(--roblox-green); }
+  .tier ul { margin: 0 0 0 20px; }
+  .tier li { margin-bottom: 4px; }
+
+  /* mobile tabs */
+  .mobile-tabs {
+    display: flex; gap: 8px; margin-bottom: 18px;
+  }
+  .mobile-tab {
+    flex: 1; text-align: center;
+    padding: 10px; border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-weight: 600; font-size: .9rem;
+    color: var(--text-dim);
+    transition: all .25s;
+  }
+  .mobile-tab.active, .mobile-tab:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .mobile-content { display: none; }
+  .mobile-content.active { display: block; }
+
+  /* footer */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-dim);
+    font-size: .85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    header { padding: 40px 16px 30px; }
+    .section { padding: 24px 20px; }
+    .intro { padding: 20px; }
+    .tiers { grid-template-columns: 1fr; }
+    .meta { gap: 12px; flex-direction: column; align-items: center; }
+  }
+  @media (min-width: 601px) {
+    .tiers { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    Гайд по Roblox
+  </div>
+  <h1>Как повысить FPS в Roblox</h1>
+  <p class="subtitle">Полное руководство по оптимизации: настройки графики, системы и советы для любых устройств</p>
+  <div class="meta">
+    <span>📅 23 сентября 2025</span>
+    <span>✍️ Егор Гаврилов</span>
+    <span>⏱ 8 минут чтения</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="intro">
+    Если во время игры в Roblox у вас часто падает количество кадров, появляются лаги или подвисания — это может испортить весь игровой опыт. Причины бывают разными: от перегрузки процессора и слабой видеокарты до неправильных настроек самой игры или устройства. Давайте разберёмся, как это исправить.
+  </div>
+
+  <!-- 1 -->
+  <div class="section" id="section-1">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Настройки графики в Roblox</h2>
+    </div>
+    <p>Это один из основополагающих моментов. Часто игра при установке сама выставляет настройки графики, и это может неправильно работать на вашем железе.</p>
+    <ol>
+      <li>Запустите Roblox и перейдите в <strong>настройки игры</strong>;</li>
+      <li>Установите параметр <strong>Graphics Quality</strong> (качество графики) в зависимости от мощности вашего ПК — для слабых и средних систем рекомендуется значение около <strong>3–4</strong>;</li>
+      <li>Переключите <strong>Graphics Mode</strong> (режим графики) на <strong>Manual</strong> (ручной), чтобы настроить графику вручную;</li>
+      <li>Включите отображение <strong>Performance Stats</strong> (показатели производительности) — это позволит видеть нагрузку на память, процессор, видеокарту и задержку к серверу.</li>
+    </ol>
+  </div>
+
+  <!-- 2 -->
+  <div class="section" id="section-2">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>Повышение приоритета процесса Roblox</h2>
+    </div>
+    <p>Настройки внутри компьютера, чтобы сделать работу игры более приоритетной:</p>
+    <ol>
+      <li>Запустите игру, затем откройте <strong>Диспетчер задач</strong> → вкладка <strong>Процессы</strong>;</li>
+      <li>Найдите процесс <strong>Roblox Game Client</strong>, щёлкните правой кнопкой → выберите <strong>Перейти к подробностям</strong>;</li>
+      <li>В «Подробностях» выделите <strong>RobloxPlayerBeta.exe</strong>, снова правой кнопкой → установите приоритет <strong>Высокий</strong>;</li>
+      <li>Это поможет удерживать более высокий FPS, даже если одновременно работают другие ресурсоёмкие программы;</li>
+      <li>По возможности завершите ненужные процессы браузеров, Adobe, Steam и подобных программ.</li>
+    </ol>
+  </div>
+
+  <!-- 3 -->
+  <div class="section" id="section-3">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Настройки дисплея Windows</h2>
+    </div>
+    <ol>
+      <li>Перейдите в <strong>настройки Windows</strong> → раздел <strong>Система</strong> → <strong>Экран</strong>;</li>
+      <li>Убедитесь, что выбранный монитор — тот, на котором вы играете;</li>
+      <li>Установите масштаб и разрешение экрана на <strong>рекомендованные</strong> значения;</li>
+      <li>В расширенных настройках дисплея выберите <strong>максимально доступную частоту обновления</strong> экрана — это помогает избежать потери кадров.</li>
+    </ol>
+  </div>
+
+  <!-- 4 -->
+  <div class="section" id="section-4">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Предпочтения графики для Roblox</h2>
+    </div>
+    <p>Ручной метод настройки графики игры:</p>
+    <ol>
+      <li>В разделе дисплея найдите <strong>Graphics (Графика)</strong>;</li>
+      <li>Нажмите <strong>Обзор</strong> и укажите путь к <strong>RobloxPlayerBeta.exe</strong> — как правило, он находится в <code>Program Files &gt; Roblox &gt; Versions &gt; последняя папка</code>;</li>
+      <li>В опциях приложения установите <strong>высокую производительность</strong>, чтобы игра использовала графический процессор максимально эффективно.</li>
+    </ol>
+  </div>
+
+  <!-- 5 -->
+  <div class="section" id="section-5">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Использование Game Mode в Windows</h2>
+    </div>
+    <ol>
+      <li>Перейдите в <strong>настройки</strong>;</li>
+      <li>Раздел <strong>Игры</strong>;</li>
+      <li><strong>Game Mode</strong> — включите его.</li>
+    </ol>
+    <p>Это отключит часть фоновых служб и системных оверлеев во время игры, снижая нагрузку.</p>
+  </div>
+
+  <!-- 6 -->
+  <div class="section" id="section-6">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Обновление Windows</h2>
+    </div>
+    <p>Подтормаживание игры, пролаги и просадка кадров могут зависеть от устаревшей версии системы.</p>
+    <ol>
+      <li>Перейдите в настройках в <strong>Обновление и безопасность</strong>;</li>
+      <li>Скачайте и установите <strong>последние обновления</strong> системы;</li>
+      <li><strong>Перезагрузите</strong> компьютер.</li>
+    </ol>
+  </div>
+
+  <!-- 7 -->
+  <div class="section" id="section-7">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>Обновление драйверов видеокарты</h2>
+    </div>
+    <ul>
+      <li><strong>Для AMD</strong> — откройте AMD Radeon Software;</li>
+      <li><strong>Для NVIDIA</strong> — GeForce Experience.</li>
+    </ul>
+    <p>В разделе драйверов загрузите и установите последние версии — лучше всего выбрать <strong>экспресс-установку</strong>, она позволяет автоматически обновить все драйвера до новых.</p>
+  </div>
+
+  <!-- 8 -->
+  <div class="section" id="section-8">
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <h2>Включение масштабирования NVIDIA (NIS)</h2>
+    </div>
+    <p>Настройка, которая позволит снизить нагрузку на видеопамять, не жертвуя качеством картинки:</p>
+    <ol>
+      <li>В <strong>GeForce Experience</strong> зайдите в настройки;</li>
+      <li>Включите <strong>Image Scaling</strong>;</li>
+      <li>Настройте разрешение рендера на <strong>77%</strong> и резкость на <strong>19</strong>.</li>
+    </ol>
+  </div>
+
+  <!-- Mobile -->
+  <div class="section" id="mobile">
+    <div class="section-header">
+      <div class="section-number">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </div>
+      <h2>Настройка на мобильных устройствах</h2>
+    </div>
+
+    <div class="mobile-tabs">
+      <div class="mobile-tab active" data-tab="android">Android</div>
+      <div class="mobile-tab" data-tab="ios">iOS</div>
+    </div>
+
+    <div class="mobile-content active" id="tab-android">
+      <p>Наибольшее количество игроков используют именно мобильные устройства:</p>
+      <p><strong>В Roblox:</strong></p>
+      <ul>
+        <li>Зайдите в <strong>Меню</strong> → <strong>Настройки</strong>;</li>
+        <li>Найдите раздел <strong>Graphics Mode</strong> (режим графики) и снизьте <strong>Graphics Quality</strong> (качество графики);</li>
+        <li>Рекомендуется играть в <strong>полноэкранном режиме</strong>.</li>
+      </ul>
+      <p><strong>Производительность:</strong></p>
+      <ul>
+        <li>Выключите режим <strong>«Экономии энергии»</strong>;</li>
+        <li>На Samsung и Xiaomi — включите <strong>игровой профиль</strong>;</li>
+        <li>В настройках экрана выберите <strong>наивысшую частоту обновления</strong>.</li>
+      </ul>
+      <p><strong>Обновления:</strong></p>
+      <ul>
+        <li>Обновите <strong>Android</strong> до последней версии;</li>
+        <li>Обновите <strong>Roblox</strong> до последней версии;</li>
+        <li>Старайтесь <strong>не перегревать телефон</strong> — из-за перегрева FPS сильно проседает.</li>
+      </ul>
+    </div>
+
+    <div class="mobile-content" id="tab-ios">
+      <p><strong>В Roblox:</strong></p>
+      <ul>
+        <li>Найдите <strong>Graphics Mode</strong> (режим графики);</li>
+        <li>Выставьте его на значение <strong>Manual</strong> (ручной);</li>
+        <li>Регулируйте <strong>ползунок качества</strong> до стабильного FPS.</li>
+      </ul>
+      <p><strong>Настройки системы:</strong></p>
+      <ul>
+        <li>Выключите <strong>Low Power Mode</strong> во время игры;</li>
+        <li>Отключите <strong>Background App Refresh</strong> для лишних программ;</li>
+        <li>На устройствах с <strong>ProMotion (120 Hz)</strong>: <code>Settings → Accessibility → Motion → Limit Frame Rate</code> должно быть <strong>выключено</strong> (иначе iOS принудительно ограничит 60 FPS);</li>
+        <li>Обновите <strong>iOS/iPadOS</strong> и <strong>Roblox</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PC recommendations -->
+  <div class="section" id="pc-tiers">
+    <div class="section-header">
+      <div class="section-number">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <h2>Рекомендации по типу ПК</h2>
+    </div>
+
+    <div class="tiers">
+      <div class="tier tier-low">
+        <h3>🔻 Слабый ПК / старый ноутбук <span class="badge">Low</span></h3>
+        <ul>
+          <li>Режим графики — <strong>Manual</strong></li>
+          <li><strong>Graphics Quality</strong> — 1–3</li>
+          <li>Монитор — <strong>60 Hz</strong></li>
+          <li>Включить <strong>Game Mode</strong></li>
+          <li>Графические предпочтения: <strong>«Высокая производительность»</strong></li>
+          <li>Выключить <strong>оверлеи</strong></li>
+        </ul>
+      </div>
+      <div class="tier tier-mid">
+        <h3>🔶 Средний ПК <span class="badge">Mid</span></h3>
+        <ul>
+          <li>Режим графики — <strong>Manual</strong></li>
+          <li><strong>Graphics Quality</strong> — 4–6</li>
+          <li>Монитор — <strong>75–144 Hz</strong></li>
+          <li>В панели GPU выставить <strong>Максимальную производительность</strong></li>
+          <li>Среди фильтров указать <strong>Performance</strong></li>
+          <li>Включить <strong>HAGS</strong>, если не вызывает артефактов</li>
+        </ul>
+      </div>
+      <div class="tier tier-high">
+        <h3>🟢 Мощный ПК <span class="badge">High</span></h3>
+        <ul>
+          <li>Режим графики — <strong>Manual</strong></li>
+          <li><strong>Graphics Quality</strong> — 7–10</li>
+          <li>Монитор — <strong>144–240 Hz</strong></li>
+          <li>Можно установить <strong>FPS Unlocker</strong> (на свой риск)</li>
+          <li>Выключить <strong>V-Sync</strong>, чтобы убрать внутренний лимит</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- conclusion -->
+  <div class="section" style="border-color: var(--accent);">
+    <p style="font-size:1.05rem; color:var(--text); text-align:center;">
+      Мы постарались собрать все возможные настройки графики для комфортной игры. Чтобы повысить в Roblox FPS, необходимо выполнить ряд действий как в самой игре, так и на компьютере. Надеемся, что этот гайд оказался для вас полезным! 🎮
+    </p>
+  </div>
+
+  <footer>
+    <p>Материал взят с <a href="https://respawn.media/gaming/w94g2-kak-povysit-fps-v-roblox" target="_blank" style="color:var(--accent)">Respawn Media</a> | Автор: Егор Гаврилов</p>
+    <p style="margin-top:6px">Создано для удобного чтения — ничего не нужно скачивать</p>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.mobile-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const parent = tab.closest('.section');
+      parent.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+      parent.querySelectorAll('.mobile-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
